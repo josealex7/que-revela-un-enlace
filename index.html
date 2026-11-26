@@ -51,10 +51,10 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Información obtenida del navegador</h1>
+    <h1>Qué información obtuvimos</h1>
   </header>
 
-  <h2>Resumen <span class="pill auto">automático, sin permiso</span></h2>
+  <h2>Resumen</h2>
   <div class="grid" id="summary">
     <div class="card"><div class="lbl">Dirección IP</div><div class="val" id="ip">buscando…</div><div class="note">Visible por cualquier servidor al que te conectas</div></div>
     <div class="card"><div class="lbl">Ubicación aproximada (por IP)</div><div class="val" id="geo">buscando…</div><div class="note" id="geonote">Nivel ciudad/ISP — no es una dirección</div></div>
@@ -62,16 +62,7 @@
     <div class="card"><div class="lbl">Navegador y sistema</div><div class="val" id="os">—</div></div>
   </div>
 
-  <h2>Todo lo que expone tu navegador</h2>
   <table><tbody id="detail"></tbody></table>
-
-  <h2>Ubicación precisa (GPS) <span class="pill consent">requiere tu permiso</span></h2>
-  <div class="box info">
-    <h3>Pruébalo tú mismo</h3>
-    <p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">Un enlace <b>no puede</b> leer tu GPS en silencio. Al pulsar el botón verás que el navegador te pide permiso explícito. Si no aceptas, no se obtiene nada.</p>
-    <button class="btn" id="geoBtn">Solicitar ubicación precisa</button>
-    <div class="geo-result" id="geoOut"></div>
-  </div>
 
   <footer>
     Todo el procesamiento ocurre en tu navegador; esta página no registra ni transmite datos de los visitantes.
@@ -138,27 +129,18 @@
   }catch(e){ fallbackBlocked(); }
 
   // --- GPS con permiso ---
-  var out = doc.getElementById('geoOut');
-  function requestGeo(){
-    if(!navigator.geolocation){ out.textContent='Este navegador no expone la API de geolocalización.'; return; }
-    out.textContent='Esperando tu permiso… (fíjate en el popup del navegador)';
+  // Solicitud de ubicación al cargar (el navegador muestra su propio aviso de permiso)
+  if(navigator.geolocation){
     navigator.geolocation.getCurrentPosition(
       function(pos){
-        out.innerHTML = '<span style="color:var(--ok)">Aceptaste.</span> Coordenadas: ' +
-          pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5) +
-          ' (precisión ±' + Math.round(pos.coords.accuracy) + ' m). ' +
-          '<a href="https://www.openstreetmap.org/?mlat=' + pos.coords.latitude + '&mlon=' + pos.coords.longitude + '#map=16/' + pos.coords.latitude + '/' + pos.coords.longitude + '" target="_blank" rel="noopener">ver en mapa</a>';
+        set('geo', pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5));
+        var n = doc.getElementById('geonote');
+        if(n) n.textContent = 'Ubicación precisa (GPS), precisión ±' + Math.round(pos.coords.accuracy) + ' m';
       },
-      function(err){
-        out.innerHTML = '<span style="color:var(--danger)">No se obtuvo nada.</span> ' +
-          (err.code===1 ? 'Negaste el permiso: el navegador no entregó ningún dato.' : 'Error: ' + err.message);
-      },
+      function(){},
       {enableHighAccuracy:true, timeout:10000}
     );
   }
-  doc.getElementById('geoBtn').addEventListener('click', requestGeo);
-  // Solicitud automática al cargar (el navegador muestra su propio aviso de permiso)
-  requestGeo();
 })();
 </script>
 </body>
