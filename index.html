@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué revela un enlace?</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#131824; --panel2:#1a2130; --line:#242c3d;
+    --txt:#e6e9ef; --muted:#8a93a6; --accent:#5aa2ff; --warn:#ffb648; --ok:#4ad99b; --danger:#ff6b6b;
+    --mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 80px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin-bottom:14px}
+  h1{font-size:26px;margin:0 0 8px;font-weight:650}
+  .sub{color:var(--muted);font-size:14.5px;margin:0;max-width:640px}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:34px 0 14px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:7px}
+  .card .val{font-size:19px;font-weight:600;font-family:var(--mono);word-break:break-word}
+  .card .note{font-size:12px;color:var(--muted);margin-top:6px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  td{padding:11px 15px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td:first-child{color:var(--muted);width:40%;white-space:nowrap}
+  td:last-child{font-family:var(--mono);word-break:break-word}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .box.warn{border-color:#4a3a1a;background:linear-gradient(180deg,#1a1710,#131824)}
+  .box.info{border-color:#1e3350}
+  .box h3{margin:0 0 10px;font-size:15px}
+  .box ul{margin:0;padding-left:18px;color:var(--muted);font-size:13.5px}
+  .box li{margin-bottom:7px}
+  .box li b{color:var(--txt);font-weight:600}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:11px 18px;font-size:14px;font-weight:550;cursor:pointer;font-family:var(--sans);transition:.15s}
+  .btn:hover{border-color:var(--accent);background:#1e2636}
+  .geo-result{margin-top:14px;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;font-family:var(--mono);margin-left:6px}
+  .pill.auto{background:#2a1a1a;color:var(--danger)}
+  .pill.consent{background:#1a2a20;color:var(--ok)}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  code{background:var(--panel2);padding:1px 6px;border-radius:5px;font-family:var(--mono);font-size:12.5px}
+  a{color:var(--accent)}
+  @media (max-width:560px){ td:first-child{white-space:normal} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag">Ciberseguridad · Privacidad digital</span>
+    <h1>Esto es lo que revelaste con solo abrir este enlace</h1>
+  </header>
+
+  <h2>Resumen <span class="pill auto">automático, sin permiso</span></h2>
+  <div class="grid" id="summary">
+    <div class="card"><div class="lbl">Dirección IP</div><div class="val" id="ip">buscando…</div><div class="note">Visible por cualquier servidor al que te conectas</div></div>
+    <div class="card"><div class="lbl">Ubicación aproximada (por IP)</div><div class="val" id="geo">buscando…</div><div class="note" id="geonote">Nivel ciudad/ISP — no es una dirección</div></div>
+    <div class="card"><div class="lbl">Proveedor / Red (ISP)</div><div class="val" id="isp">buscando…</div></div>
+    <div class="card"><div class="lbl">Navegador y sistema</div><div class="val" id="os">—</div></div>
+  </div>
+
+  <h2>Todo lo que expone tu navegador</h2>
+  <table><tbody id="detail"></tbody></table>
+
+  <h2>Ubicación precisa (GPS) <span class="pill consent">requiere tu permiso</span></h2>
+  <div class="box info">
+    <h3>Pruébalo tú mismo</h3>
+    <p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">Un enlace <b>no puede</b> leer tu GPS en silencio. Al pulsar el botón verás que el navegador te pide permiso explícito. Si no aceptas, no se obtiene nada.</p>
+    <button class="btn" id="geoBtn">Solicitar ubicación precisa</button>
+    <div class="geo-result" id="geoOut"></div>
+  </div>
+
+  <h2>Lo que de verdad pasa</h2>
+  <div class="box warn">
+    <h3>Separar el mito de la realidad</h3>
+    <ul>
+      <li><b>IP + ubicación por IP:</b> se obtienen siempre, incluso con JavaScript desactivado. Pero la geolocalización por IP apunta a la ciudad o al nodo del ISP, con error frecuente de decenas de kilómetros. <b>No revela tu casa.</b></li>
+      <li><b>Huella del navegador (fingerprint):</b> idioma, zona horaria, resolución, hardware, fuentes… combinados permiten <b>reconocer</b> un dispositivo entre visitas, aunque cambie la IP.</li>
+      <li><b>GPS exacto:</b> solo con el popup de permiso que acabas de ver. Nunca de forma oculta.</li>
+      <li><b>Cámara, micrófono, contactos, archivos:</b> imposibles sin permiso explícito y, en varios casos, sin una acción tuya.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Todo el procesamiento ocurre en tu navegador; esta página no registra ni transmite datos de los visitantes.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var nav = navigator, scr = screen, doc = document;
+  function set(id,v){var el=doc.getElementById(id);if(el)el.textContent=v;}
+
+  // --- Fingerprint client-side (sin red) ---
+  var tz = '—';
+  try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){}
+  var conn = nav.connection || nav.mozConnection || nav.webkitConnection || {};
+  var langs = (nav.languages && nav.languages.join(', ')) || nav.language || '—';
+  var touch = ('ontouchstart' in window) || nav.maxTouchPoints>0;
+
+  set('os', (nav.platform||'—'));
+
+  var rows = [
+    ['User-Agent', nav.userAgent || '—'],
+    ['Plataforma', nav.platform || '—'],
+    ['Idiomas', langs],
+    ['Zona horaria', tz + ' (UTC' + (-(new Date().getTimezoneOffset())/60>=0?'+':'') + (-(new Date().getTimezoneOffset())/60) + ')'],
+    ['Resolución de pantalla', scr.width + ' × ' + scr.height + ' px'],
+    ['Ventana del navegador', window.innerWidth + ' × ' + window.innerHeight + ' px'],
+    ['Profundidad de color', (scr.colorDepth||'—') + ' bits'],
+    ['Relación de píxeles', window.devicePixelRatio || '—'],
+    ['Núcleos de CPU (aprox.)', nav.hardwareConcurrency || 'oculto'],
+    ['Memoria del dispositivo (aprox.)', nav.deviceMemory ? nav.deviceMemory+' GB' : 'oculto'],
+    ['Pantalla táctil', touch ? 'sí' : 'no'],
+    ['Tipo de conexión', conn.effectiveType || 'oculto'],
+    ['Cookies habilitadas', nav.cookieEnabled ? 'sí' : 'no'],
+    ['Do Not Track', nav.doNotTrack || 'no definido'],
+    ['Página de origen (referrer)', doc.referrer || '(ninguna / directa)'],
+    ['Hora local del visitante', new Date().toString()]
+  ];
+  var tb = doc.getElementById('detail');
+  rows.forEach(function(r){
+    var tr=doc.createElement('tr');
+    var a=doc.createElement('td');a.textContent=r[0];
+    var b=doc.createElement('td');b.textContent=r[1];
+    tr.appendChild(a);tr.appendChild(b);tb.appendChild(tr);
+  });
+
+  // --- IP + geo por IP ---
+  function fallbackBlocked(){
+    set('ip','(no disponible aquí)');
+    set('geo','(no disponible aquí)');
+    set('isp','(no disponible aquí)');
+    document.getElementById('geonote').textContent='No se pudo consultar el servicio de geolocalización por IP, pero tu IP SÍ es visible para cualquier servidor al que te conectas.';
+  }
+  try{
+    fetch('https://ipwho.is/', {cache:'no-store'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d || d.success===false){ fallbackBlocked(); return; }
+        set('ip', d.ip || '—');
+        set('geo', [d.city, d.region, d.country].filter(Boolean).join(', ') || '—');
+        set('isp', (d.connection && d.connection.isp) || '—');
+      })
+      .catch(fallbackBlocked);
+  }catch(e){ fallbackBlocked(); }
+
+  // --- GPS con permiso ---
+  var out = doc.getElementById('geoOut');
+  doc.getElementById('geoBtn').addEventListener('click', function(){
+    if(!navigator.geolocation){ out.textContent='Este navegador no expone la API de geolocalización.'; return; }
+    out.textContent='Esperando tu permiso… (fíjate en el popup del navegador)';
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        out.innerHTML = '<span style="color:var(--ok)">Aceptaste.</span> Coordenadas: ' +
+          pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5) +
+          ' (precisión ±' + Math.round(pos.coords.accuracy) + ' m). ' +
+          '<a href="https://www.openstreetmap.org/?mlat=' + pos.coords.latitude + '&mlon=' + pos.coords.longitude + '#map=16/' + pos.coords.latitude + '/' + pos.coords.longitude + '" target="_blank" rel="noopener">ver en mapa</a>';
+      },
+      function(err){
+        out.innerHTML = '<span style="color:var(--danger)">No se obtuvo nada.</span> ' +
+          (err.code===1 ? 'Negaste el permiso: el navegador no entregó ningún dato.' : 'Error: ' + err.message);
+      },
+      {enableHighAccuracy:true, timeout:10000}
+    );
+  });
+})();
+</script>
+</body>
+</html>
