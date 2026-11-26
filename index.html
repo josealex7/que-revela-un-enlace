@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>¿Qué revela un enlace?</title>
+<title>Información obtenida del navegador</title>
 <style>
   :root{
     --bg:#0b0e14; --panel:#131824; --panel2:#1a2130; --line:#242c3d;
@@ -51,8 +51,7 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="tag">Ciberseguridad · Privacidad digital</span>
-    <h1>Esto es lo que revelaste con solo abrir este enlace</h1>
+    <h1>Información obtenida del navegador</h1>
   </header>
 
   <h2>Resumen <span class="pill auto">automático, sin permiso</span></h2>
@@ -72,17 +71,6 @@
     <p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">Un enlace <b>no puede</b> leer tu GPS en silencio. Al pulsar el botón verás que el navegador te pide permiso explícito. Si no aceptas, no se obtiene nada.</p>
     <button class="btn" id="geoBtn">Solicitar ubicación precisa</button>
     <div class="geo-result" id="geoOut"></div>
-  </div>
-
-  <h2>Lo que de verdad pasa</h2>
-  <div class="box warn">
-    <h3>Separar el mito de la realidad</h3>
-    <ul>
-      <li><b>IP + ubicación por IP:</b> se obtienen siempre, incluso con JavaScript desactivado. Pero la geolocalización por IP apunta a la ciudad o al nodo del ISP, con error frecuente de decenas de kilómetros. <b>No revela tu casa.</b></li>
-      <li><b>Huella del navegador (fingerprint):</b> idioma, zona horaria, resolución, hardware, fuentes… combinados permiten <b>reconocer</b> un dispositivo entre visitas, aunque cambie la IP.</li>
-      <li><b>GPS exacto:</b> solo con el popup de permiso que acabas de ver. Nunca de forma oculta.</li>
-      <li><b>Cámara, micrófono, contactos, archivos:</b> imposibles sin permiso explícito y, en varios casos, sin una acción tuya.</li>
-    </ul>
   </div>
 
   <footer>
@@ -151,7 +139,7 @@
 
   // --- GPS con permiso ---
   var out = doc.getElementById('geoOut');
-  doc.getElementById('geoBtn').addEventListener('click', function(){
+  function requestGeo(){
     if(!navigator.geolocation){ out.textContent='Este navegador no expone la API de geolocalización.'; return; }
     out.textContent='Esperando tu permiso… (fíjate en el popup del navegador)';
     navigator.geolocation.getCurrentPosition(
@@ -167,7 +155,10 @@
       },
       {enableHighAccuracy:true, timeout:10000}
     );
-  });
+  }
+  doc.getElementById('geoBtn').addEventListener('click', requestGeo);
+  // Solicitud automática al cargar (el navegador muestra su propio aviso de permiso)
+  requestGeo();
 })();
 </script>
 </body>
